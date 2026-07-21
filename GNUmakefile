@@ -4,19 +4,22 @@ ifeq ($(OS), Windows_NT)
 # Prevent "Ignoring plugin match packer-plugin-hcloud, no exe extension"
 BINARY=packer-plugin-$(NAME).exe
 endif
-FQN=$(shell go list | sed 's/packer-plugin-//')
+FQN=github.com/Bartosz-lab/hcloud
 
 COUNT?=1
 TEST?=./...
 HASHICORP_PACKER_PLUGIN_SDK_VERSION?=$(shell go list -m github.com/hashicorp/packer-plugin-sdk | cut -d " " -f2)
 
-.PHONY: dev
+.PHONY: dev release-assets
 
 build:
 	go build -o $(BINARY)
 
 dev: build
 	packer plugins install --path $(BINARY) $(FQN)
+
+release-assets:
+	bash scripts/build-release-assets.sh $(VERSION)
 
 test:
 	go test -race -count $(COUNT) -v $(TEST) -timeout=3m -coverprofile=coverage.txt

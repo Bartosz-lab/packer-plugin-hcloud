@@ -23,7 +23,7 @@ packer {
   required_plugins {
     hcloud = {
       version = ">= 1.1.1"
-      source  = "github.com/hetznercloud/hcloud"
+      source  = "github.com/Bartosz-lab/hcloud"
     }
   }
 }
@@ -31,11 +31,42 @@ packer {
 
 #### Manual installation
 
-You can find pre-built binary releases of the plugin [here](https://github.com/hetznercloud/packer-plugin-hcloud/releases).
+You can find pre-built binary releases of the plugin [here](https://github.com/Bartosz-lab/packer-plugin-hcloud/releases).
 Once you have downloaded the latest archive corresponding to your target OS,
 uncompress it to retrieve the plugin binary file corresponding to your platform.
 To install the plugin, please follow the Packer documentation on
 [installing a plugin](https://www.packer.io/docs/extending/plugins/#installing-plugins).
+
+### Building release assets locally for `packer init`
+
+Packer can install this fork automatically from GitHub when a release is
+published with the expected archive and checksum assets. You can generate those
+assets locally without GitHub Actions or GoReleaser:
+
+```bash
+make release-assets VERSION=v1.7.3
+```
+
+By default this creates Linux AMD64 assets for CI/CD:
+
+```bash
+dist/packer-plugin-hcloud_v1.7.3_x5.0_linux_amd64.zip
+dist/packer-plugin-hcloud_v1.7.3_SHA256SUMS
+```
+
+Upload those files to a GitHub Release named `v1.7.3`. After that, CI jobs can
+install the plugin from the release:
+
+```bash
+packer init packer/vyos-build.hcloud.pkr.hcl
+packer init packer/vyos-snapshot.hcloud.pkr.hcl
+```
+
+To build more platforms, set `PACKER_PLUGIN_TARGETS`:
+
+```bash
+PACKER_PLUGIN_TARGETS="linux/amd64/v1 linux/arm64 darwin/amd64/v1 darwin/arm64 windows/amd64/v1" make release-assets VERSION=v1.7.3
+```
 
 ### From Sources
 
